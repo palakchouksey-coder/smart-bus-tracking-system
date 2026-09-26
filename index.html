@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TORA | Transit Operations & Route Analytics</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Our CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+
+        <div class="logo">
+    🚌
+    <div>
+        <span>TORA</span>
+        <small>Transit Operations & Route Analytics</small>
+    </div>
+</div>>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#tracking">Track Bus</a>
+            <a href="#routes">Routes</a>
+            <a href="#about">About</a>
+        </div>
+
+        <button class="login-btn" onclick="openLogin()">Login</button>
+
+    </nav>
+
+    <!-- LOGIN MODAL -->
+
+<div class="login-modal" id="loginModal">
+
+    <div class="login-box">
+
+        <button class="close-login" onclick="closeLogin()">×</button>
+
+        <div class="login-icon">
+    🚌
+</div>
+
+        <h2>Welcome to TORA</h2>
+
+        <p>Login to track your college bus.</p>
+
+        <input type="text" placeholder="Student ID">
+
+        <input type="password" placeholder="Password">
+
+        <button class="login-submit" onclick="loginUser()">
+    Login
+</button>
+
+        <span class="login-note">
+            Student & Admin Login
+        </span>
+
+    </div>
+
+</div>
+
+
+    <!-- Hero Section -->
+    <main class="hero" id="home">
+
+        <div class="hero-text">
+
+            <p class="small-heading">SMART • SIMPLE • SAFE</p>
+
+            <h1>
+                Your Bus,<br>
+                <span>Always in Sight.</span>
+            </h1>
+
+            <p class="hero-description">
+                Track your college bus in real time, check the
+                next stop, get estimated arrival times and stay
+                updated throughout your journey.
+            </p>
+
+            <div class="hero-buttons">
+
+                <button class="primary-btn"
+                    onclick="document.getElementById('tracking').scrollIntoView({ behavior: 'smooth' })">
+                    🚌 Track My Bus
+                </button>
+
+                <button class="secondary-btn"
+    onclick="document.getElementById('routes').scrollIntoView({ behavior: 'smooth' })">
+    View Routes
+</button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Bus Illustration Card -->
+        <div class="bus-card">
+
+            <div class="circle-decoration"></div>
+
+            <div class="bus-emoji">
+                🚌
+            </div>
+
+            <div class="bus-info">
+
+                <p>BUS 01</p>
+
+                <h2>Currently Running</h2>
+
+                <span class="status">
+                    ● Live
+                </span>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- BUS TRACKING SECTION -->
+    <section class="tracking-section" id="tracking">
+
+        <div class="section-heading">
+            <p>LIVE TRACKING</p>
+            <h2>Track Your Bus 🚌</h2>
+            <span>Know where your bus is and when it will reach you.</span>
+        </div>
+
+
+        <div class="tracking-container">
+
+            <!-- Map -->
+            <div class="map-box">
+                <div id="map"></div>
+            </div>
+
+
+            <!-- Bus Information -->
+            <div class="bus-details">
+
+                <div class="live-badge">
+                    ● LIVE
+                </div>
+
+                <h3 id="busNumber">Bus 01</h3>
+
+                <p class="route-name" id="busRoute">
+    LNCT Campus → City Route
+</p>
+
+                <div class="info-row">
+                    <span>📍 Current Stop</span>
+                    <strong>Campus Gate</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>📌 Next Stop</span>
+                    <strong>Hostel Square</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>⏱️ Estimated Arrival</span>
+                    <strong>8 min</strong>
+                </div>
+
+                <button class="track-location-btn" onclick="trackBus()">
+    📍 Track Live Location
+</button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- BUS ROUTES SECTION -->
+<section class="routes-section" id="routes">
+
+    <div class="section-heading">
+        <p>BUS ROUTES</p>
+        <h2>Choose Your Route 🚌</h2>
+        <span>Check available college bus routes and their stops.</span>
+    </div>
+
+
+    <div class="routes-container">
+
+        <!-- Route 01 -->
+        <div class="route-card">
+
+            <div class="route-top">
+                <div>
+                    <span class="route-number">ROUTE 01</span>
+                    <h3>LNCT Campus → City</h3>
+                </div>
+
+                <span class="route-status">● Active</span>
+            </div>
+
+
+            <div class="route-stops">
+
+                <div class="stop">
+                    <span class="stop-dot"></span>
+                    <div>
+                        <strong>LNCT Campus</strong>
+                        <p>Starting Point</p>
+                    </div>
+                </div>
+
+                <div class="stop-line"></div>
+
+                <div class="stop">
+                    <span class="stop-dot"></span>
+                    <div>
+                        <strong>Hostel Square</strong>
+                        <p>Stop 02</p>
+                    </div>
+                </div>
+
+                <div class="stop-line"></div>
+
+                <div class="stop">
+                    <span class="stop-dot"></span>
+                    <div>
+                        <strong>City Center</strong>
+                        <p>Final Stop</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="route-bottom">
+                <span>🚌 Bus 01</span>
+                <span>⏱️ ~25 min</span>
+            </div>
+
+        </div>
+
+
+        <!-- Route 02 -->
+        <div class="route-card">
+
+            <div class="route-top">
+                <div>
+                    <span class="route-number">ROUTE 02</span>
+                    <h3>LNCT Campus → Airport</h3>
+                </div>
+
+                <span class="route-status">● Active</span>
+            </div>
+
+
+            <div class="route-stops">
+
+                <div class="stop">
+                    <span class="stop-dot"></span>
+                    <div>
+                        <strong>LNCT Campus</strong>
+                        <p>Starting Point</p>
+                    </div>
+                </div>
+
+                <div class="stop-line"></div>
+
+                <div class="stop">
+                    <span class="stop-dot"></span>
+                    <div>
+                        <strong>Railway Station</strong>
+                        <p>Stop 02</p>
+                    </div>
+                </div>
+
+                <div class="stop-line"></div>
+
+                <div class="stop">
+                    <span class="stop-dot"></span>
+                    <div>
+                        <strong>Airport</strong>
+                        <p>Final Stop</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="route-bottom">
+                <span>🚌 Bus 02</span>
+                <span>⏱️ ~35 min</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="about-section" id="about">
+
+    <div class="about-content">
+
+        <div class="about-text">
+
+            <p class="small-heading">ABOUT TORA</p>
+
+            <h2>
+                Smarter Travel,
+                <span>Safer Journeys.</span>
+            </h2>
+
+            <p>
+                TORA is a smart college bus tracking system designed
+                to make daily transportation easier, safer and more
+                convenient for students.
+            </p>
+
+            <p>
+                Students can track buses, check routes, view estimated
+                arrival times and receive important updates about their
+                journey.
+            </p>
+
+        </div>
+
+
+        <div class="about-cards">
+
+            <div class="about-card">
+                <div>📍</div>
+                <h3>Real-Time Tracking</h3>
+                <p>Know where your bus is.</p>
+            </div>
+
+            <div class="about-card">
+                <div>🛡️</div>
+                <h3>Safer Journeys</h3>
+                <p>Stay informed during your trip.</p>
+            </div>
+
+            <div class="about-card">
+                <div>⚡</div>
+                <h3>Smart System</h3>
+                <p>Technology made simple.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+    <!-- Quick Information -->
+    <section class="features">
+
+        <div class="feature-card">
+
+            <div class="feature-icon">📍</div>
+
+            <h3>Live Tracking</h3>
+
+            <p>
+                See your bus location on the map in real time.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">⏱️</div>
+
+            <h3>Smart ETA</h3>
+
+            <p>
+                Know approximately when your bus will arrive.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">📐</div>
+
+            <h3>Geofencing</h3>
+
+            <p>
+                Get notified when the bus reaches your stop.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        const map = L.map('map').setView([23.2599, 77.4126], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        L.marker([23.2599, 77.4126])
+            .addTo(map)
+            .bindPopup('🚌 Bus 01')
+            .openPopup();
+
+            function trackBus() {
+    map.setView([23.2599, 77.4126], 16);
+
+    alert("🚌 Bus 01 is currently at the Campus Gate!");
+}
+
+function openLogin() {
+    document.getElementById("loginModal").style.display = "flex";
+}
+
+function closeLogin() {
+    document.getElementById("loginModal").style.display = "none";
+}
+
+function loginUser() {
+    alert("🚌 Welcome to TORA!");
+}
+
+fetch("http://localhost:5000/api/buses")
+    .then(response => response.json())
+    .then(buses => {
+
+        console.log("🚌 Buses from TORA backend:", buses);
+
+        document.getElementById("busNumber").textContent = buses[0].busNumber;
+
+        document.getElementById("busRoute").textContent = buses[0].route + " Route";
+
+    })
+    .catch(error => {
+        console.error("❌ Backend connection error:", error);
+    });
+
+    </script>
+
+</body>
+
+</html>
