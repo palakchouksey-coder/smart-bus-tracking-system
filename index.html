@@ -160,9 +160,9 @@
             <!-- Bus Information -->
             <div class="bus-details">
 
-                <div class="live-badge">
-                    ● LIVE
-                </div>
+                <div class="live-badge" id="busStatus">
+    ● LIVE
+</div>
 
                 <h3 id="busNumber">Bus 01</h3>
 
@@ -456,11 +456,15 @@ fetch("http://localhost:5000/api/buses")
     .then(response => response.json())
     .then(buses => {
 
-        console.log("🚌 Buses from TORA backend:", buses);
+        console.log("🚌 TORA backend buses:", buses);
+console.log("🚌 Bus 01:", buses[0]);
+console.log("🚌 Bus 02:", buses[1]);
 
         document.getElementById("busNumber").textContent = buses[0].busNumber;
 
         document.getElementById("busRoute").textContent = buses[0].route + " Route";
+
+        document.getElementById("busStatus").textContent = "● " + buses[0].status;
 
     })
     .catch(error => {
