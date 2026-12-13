@@ -23,60 +23,146 @@
 
 <body>
 
+    <!-- Toast Container -->
+     
+    <div class="toast-stack" id="toastStack"></div>
+
     <!-- Navigation Bar -->
     <nav class="navbar">
 
         <div class="logo">
-    🚌
-    <div>
-        <span>TORA</span>
-        <small>Transit Operations & Route Analytics</small>
-    </div>
-</div>>
-
-        <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#tracking">Track Bus</a>
-            <a href="#routes">Routes</a>
-            <a href="#about">About</a>
+            🚌
+            <div>
+                <span>TORA</span>
+                <small>Transit Operations & Route Analytics</small>
+            </div>
         </div>
 
-        <button class="login-btn" onclick="openLogin()">Login</button>
+        <div class="nav-links" id="navLinks">
+            <a href="#home" onclick="closeMobileMenu()">Home</a>
+            <a href="#tracking" onclick="closeMobileMenu()">Track Bus</a>
+            <a href="#routes" onclick="closeMobileMenu()">Routes</a>
+            <a href="#alerts" onclick="closeMobileMenu()">Alerts & SOS</a>
+            <a href="#about" onclick="closeMobileMenu()">About</a>
+        </div>
+
+        <div class="nav-actions">
+            <button class="icon-pill-btn mobile-menu-btn" onclick="toggleMobileMenu()" title="Menu" aria-label="Toggle Navigation Menu">
+                ☰
+            </button>
+            <button class="icon-pill-btn" onclick="toggleNotifDrawer()" title="Notifications" aria-label="Notifications">
+                🔔
+                <span class="notif-badge" id="notifUnreadBadge" style="display: none;">0</span>
+            </button>
+
+            <button class="sos-nav-btn" onclick="openSosModal()">
+                🚨 SOS
+            </button>
+
+            <div id="navUserArea">
+                <button class="login-btn" onclick="openLogin()">Login</button>
+            </div>
+        </div>
 
     </nav>
 
-    <!-- LOGIN MODAL -->
+    <!-- Slide-down Notifications Drawer -->
+    <div class="notif-drawer" id="notifDrawer">
+        <div class="notif-drawer-header">
+            <strong>🔔 Stop & Journey Alerts</strong>
+            <button onclick="toggleNotifDrawer()">×</button>
+        </div>
+        <div class="notif-drawer-list" id="notifDrawerList">
+            <div class="empty-alerts">Loading alerts...</div>
+        </div>
+    </div>
 
-<div class="login-modal" id="loginModal">
+    <!-- LOGIN / REGISTER MODAL -->
+    <div class="login-modal" id="loginModal">
 
-    <div class="login-box">
+        <div class="login-box">
 
-        <button class="close-login" onclick="closeLogin()">×</button>
+            <button class="close-login" onclick="closeLogin()">×</button>
 
-        <div class="login-icon">
-    🚌
-</div>
+            <div class="login-icon">🚌</div>
 
-        <h2>Welcome to TORA</h2>
+            <h2>Welcome to TORA</h2>
 
-        <p>Login to track your college bus.</p>
+            <p>Login to manage your commute or access Admin Operations.</p>
 
-        <input type="text" placeholder="Student ID">
+            <div class="auth-tabs">
+                <button id="tabLoginBtn" class="active" onclick="switchAuthTab('login')">Login</button>
+                <button id="tabRegisterBtn" onclick="switchAuthTab('register')">Student Register</button>
+            </div>
 
-        <input type="password" placeholder="Password">
+            <!-- Login Form -->
+            <div id="loginFormPane">
+                <input type="text" id="loginUserId" placeholder="Student or Admin ID (e.g., STU101 or ADMIN01)" onkeydown="if(event.key==='Enter') loginUser()">
+                <input type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter') loginUser()">
 
-        <button class="login-submit" onclick="loginUser()">
-    Login
-</button>
+                <div class="form-error" id="loginErrorMsg"></div>
 
-        <span class="login-note">
-            Student & Admin Login
-        </span>
+                <button class="login-submit" onclick="loginUser()">Login</button>
+
+                <div class="demo-creds">
+                    <span>Quick Demo Fill:</span>
+                    <button type="button" onclick="fillDemoCredentials('student')">Student (STU101)</button>
+                    <button type="button" onclick="fillDemoCredentials('admin')">Admin (ADMIN01)</button>
+                </div>
+            </div>
+
+            <!-- Student Registration Form -->
+            <div id="registerFormPane" style="display: none;">
+                <input type="text" id="regUserId" placeholder="Student ID (e.g., STU105)">
+                <input type="text" id="regName" placeholder="Full Name">
+                <input type="email" id="regEmail" placeholder="College Email">
+                <input type="text" id="regDept" placeholder="Department (e.g., B.Tech CSE)">
+                <input type="password" id="regPassword" placeholder="Create Password">
+
+                <div class="form-error" id="regErrorMsg"></div>
+
+                <button class="login-submit" onclick="registerStudent()">Create Student Account</button>
+            </div>
+
+            <span class="login-note">
+                Student & Admin Portal • Secure Session
+            </span>
+
+        </div>
 
     </div>
 
-</div>
+    <!-- EMERGENCY SOS MODAL -->
+    <div class="login-modal" id="sosModal">
+        <div class="login-box sos-box">
+            <button class="close-login" onclick="closeSosModal()">×</button>
+            <div class="login-icon sos-icon">🚨</div>
+            <h2>Emergency Assistance</h2>
+            <p>Alert Transport Control & Campus Security immediately with your bus and location.</p>
 
+            <select id="sosCategory">
+                <option value="Medical Emergency">🏥 Medical Emergency</option>
+                <option value="Bus Breakdown">🔧 Bus Breakdown / Mechanical Issue</option>
+                <option value="Safety Concern">🛡️ Safety / Harassment Concern</option>
+                <option value="Missed Stop / Stranded">📍 Missed Stop / Stranded</option>
+            </select>
+
+            <select id="sosBusSelect"></select>
+
+            <input type="text" id="sosContactName" placeholder="Your Name (optional if logged in)">
+            <input type="tel" id="sosContactPhone" placeholder="Phone Number for Callback">
+            <textarea id="sosMessage" rows="3" placeholder="Briefly describe the situation..."></textarea>
+
+            <button class="sos-submit-btn" onclick="submitSosAlert()">
+                🚨 Send Emergency SOS Alert
+            </button>
+
+            <div class="sos-helplines">
+                <span>📞 Campus Transport Desk: <b>+91 755 240 9900</b></span>
+                <span>🚓 Emergency Helpline: <b>112</b> • Ambulance: <b>108</b></span>
+            </div>
+        </div>
+    </div>
 
     <!-- Hero Section -->
     <main class="hero" id="home">
@@ -92,8 +178,8 @@
 
             <p class="hero-description">
                 Track your college bus in real time, check the
-                next stop, get estimated arrival times and stay
-                updated throughout your journey.
+                next stop, get estimated arrival times, receive stop
+                geofence alerts and stay safe throughout your journey.
             </p>
 
             <div class="hero-buttons">
@@ -104,9 +190,13 @@
                 </button>
 
                 <button class="secondary-btn"
-    onclick="document.getElementById('routes').scrollIntoView({ behavior: 'smooth' })">
-    View Routes
-</button>
+                    onclick="document.getElementById('routes').scrollIntoView({ behavior: 'smooth' })">
+                    View Routes
+                </button>
+
+                <button class="secondary-btn sos-hero-btn" onclick="openSosModal()">
+                    🚨 Emergency Help
+                </button>
 
             </div>
 
@@ -124,11 +214,11 @@
 
             <div class="bus-info">
 
-                <p>BUS 01</p>
+                <p id="heroBusLabel">BUS 01</p>
 
-                <h2>Currently Running</h2>
+                <h2 id="heroBusTitle">Currently Running</h2>
 
-                <span class="status">
+                <span class="status" id="heroBusStatus">
                     ● Live
                 </span>
 
@@ -145,9 +235,16 @@
         <div class="section-heading">
             <p>LIVE TRACKING</p>
             <h2>Track Your Bus 🚌</h2>
-            <span>Know where your bus is and when it will reach you.</span>
+            <span>Know where your bus is, whether it is Active, Inactive, or Offline, and when it will reach you.</span>
         </div>
 
+        <!-- Bus Selector & Live Telemetry Toolbar -->
+        <div class="tracking-toolbar">
+            <div class="bus-selector-pills" id="busSelectorPills">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="sync-badge online" id="telemetrySyncBadge">● Live GPS Sync</div>
+        </div>
 
         <div class="tracking-container">
 
@@ -156,222 +253,236 @@
                 <div id="map"></div>
             </div>
 
-
-            <!-- Bus Information -->
+            <!-- Focused Bus Information -->
             <div class="bus-details">
 
                 <div class="live-badge" id="busStatus">
-    ● LIVE
-</div>
+                    ● ACTIVE
+                </div>
 
                 <h3 id="busNumber">Bus 01</h3>
 
                 <p class="route-name" id="busRoute">
-    LNCT Campus → City Route
-</p>
+                    LNCT Campus → City Center
+                </p>
 
                 <div class="info-row">
                     <span>📍 Current Stop</span>
-                    <strong>Campus Gate</strong>
+                    <strong id="busCurrentStop">Campus Gate</strong>
                 </div>
 
                 <div class="info-row">
                     <span>📌 Next Stop</span>
-                    <strong>Hostel Square</strong>
+                    <strong id="busNextStop">Hostel Square</strong>
                 </div>
 
                 <div class="info-row">
                     <span>⏱️ Estimated Arrival</span>
-                    <strong>8 min</strong>
+                    <strong id="busEta">8 min</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>🚀 Current Speed</span>
+                    <strong id="busSpeed">32 km/h</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>🧑‍✈️ Driver</span>
+                    <strong id="busDriver">Rajesh Patel</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>💺 Occupancy</span>
+                    <strong id="busSeats">31 / 48 seats</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>🕒 Last GPS Ping</span>
+                    <strong id="busLastUpdated">Just now</strong>
                 </div>
 
                 <button class="track-location-btn" onclick="trackBus()">
-    📍 Track Live Location
-</button>
+                    📍 Focus Bus on Map
+                </button>
 
+            </div>
+
+        </div>
+
+        <!-- Fleet Overview Cards (All Buses) -->
+        <div class="fleet-strip" id="fleetCardsList">
+            <!-- Populated dynamically -->
+        </div>
+
+    </section>
+
+    <!-- BUS ROUTES SECTION -->
+    <section class="routes-section" id="routes">
+
+        <div class="section-heading">
+            <p>BUS ROUTES</p>
+            <h2>Choose Your Route 🚌</h2>
+            <span>Check available college bus routes, stops, geofences, and estimated travel times.</span>
+        </div>
+
+        <div class="routes-container" id="routesContainer">
+            <!-- Populated dynamically from /api/routes -->
+        </div>
+
+    </section>
+
+    <!-- ALERTS, GEOFENCE NOTIFICATIONS & EMERGENCY ASSISTANCE -->
+    <section class="alerts-sos-section" id="alerts">
+
+        <div class="section-heading">
+            <p>NOTIFICATIONS & SAFETY</p>
+            <h2>Journey Updates & Safety Hub 🛡️</h2>
+            <span>Subscribe to your stop for arrival alerts or reach emergency assistance anytime.</span>
+        </div>
+
+        <div class="alerts-sos-grid">
+
+            <!-- Left: Stop Alerts & Live Feed -->
+            <div class="hub-card">
+                <div class="hub-card-header">
+                    <div>
+                        <h3>🔔 Stop Geofence & Journey Updates</h3>
+                        <p>Get notified automatically when your bus reaches your designated stop.</p>
+                    </div>
+                </div>
+
+                <div class="stop-watch-bar">
+                    <label for="watchedStopSelect">My Boarding Stop:</label>
+                    <select id="watchedStopSelect"></select>
+                    <button class="secondary-btn compact-btn" onclick="enableStopPushNotifications()">
+                        🔔 Enable Alerts
+                    </button>
+                </div>
+
+                <div class="alert-filters">
+                    <button class="filter-chip active" data-alert-filter="all">All</button>
+                    <button class="filter-chip" data-alert-filter="geofence">Stop Arrivals</button>
+                    <button class="filter-chip" data-alert-filter="update">Updates</button>
+                    <button class="filter-chip" data-alert-filter="sos">SOS</button>
+                </div>
+
+                <div class="alerts-feed" id="alertsFeedList">
+                    <div class="empty-alerts">Loading live journey updates...</div>
+                </div>
+            </div>
+
+            <!-- Right: Emergency Assistance Card -->
+            <div class="hub-card sos-hub-card">
+                <div class="hub-card-header">
+                    <div>
+                        <h3>🚨 Student Emergency Assistance</h3>
+                        <p>Immediate direct escalation to College Transport Control & Campus Security.</p>
+                    </div>
+                </div>
+
+                <div class="quick-sos-grid">
+                    <button class="quick-sos-btn" onclick="submitSosAlert('Medical Emergency')">
+                        <span>🏥</span>
+                        <strong>Medical Help</strong>
+                        <small>Immediate first-aid / ambulance</small>
+                    </button>
+                    <button class="quick-sos-btn" onclick="submitSosAlert('Bus Breakdown')">
+                        <span>🔧</span>
+                        <strong>Bus Breakdown</strong>
+                        <small>Request backup shuttle</small>
+                    </button>
+                    <button class="quick-sos-btn" onclick="submitSosAlert('Safety Concern')">
+                        <span>🛡️</span>
+                        <strong>Safety Alert</strong>
+                        <small>Campus security dispatch</small>
+                    </button>
+                    <button class="quick-sos-btn" onclick="openSosModal()">
+                        <span>📝</span>
+                        <strong>Detailed SOS</strong>
+                        <small>Add note & phone number</small>
+                    </button>
+                </div>
+
+                <div class="helpline-panel">
+                    <h4>24/7 Campus Transport & Safety Helplines</h4>
+                    <div class="helpline-row">
+                        <span>🚌 Transport Control Room</span>
+                        <strong>+91 755 240 9900</strong>
+                    </div>
+                    <div class="helpline-row">
+                        <span>🛡️ Campus Security Gate</span>
+                        <strong>+91 755 240 9911</strong>
+                    </div>
+                    <div class="helpline-row">
+                        <span>🚓 National Emergency / Medical</span>
+                        <strong>112 / 108</strong>
+                    </div>
+                </div>
             </div>
 
         </div>
 
     </section>
 
-    <!-- BUS ROUTES SECTION -->
-<section class="routes-section" id="routes">
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
 
-    <div class="section-heading">
-        <p>BUS ROUTES</p>
-        <h2>Choose Your Route 🚌</h2>
-        <span>Check available college bus routes and their stops.</span>
-    </div>
+        <div class="about-content">
 
+            <div class="about-text">
 
-    <div class="routes-container">
+                <p class="small-heading">ABOUT TORA</p>
 
-        <!-- Route 01 -->
-        <div class="route-card">
+                <h2>
+                    Smarter Travel,
+                    <span>Safer Journeys.</span>
+                </h2>
 
-            <div class="route-top">
-                <div>
-                    <span class="route-number">ROUTE 01</span>
-                    <h3>LNCT Campus → City</h3>
-                </div>
+                <p>
+                    TORA (Transit Operations & Route Analytics) is a smart college bus tracking
+                    and fleet operations platform designed to make daily campus transportation
+                    transparent, safer, and easier for students and administrators.
+                </p>
 
-                <span class="route-status">● Active</span>
-            </div>
-
-
-            <div class="route-stops">
-
-                <div class="stop">
-                    <span class="stop-dot"></span>
-                    <div>
-                        <strong>LNCT Campus</strong>
-                        <p>Starting Point</p>
-                    </div>
-                </div>
-
-                <div class="stop-line"></div>
-
-                <div class="stop">
-                    <span class="stop-dot"></span>
-                    <div>
-                        <strong>Hostel Square</strong>
-                        <p>Stop 02</p>
-                    </div>
-                </div>
-
-                <div class="stop-line"></div>
-
-                <div class="stop">
-                    <span class="stop-dot"></span>
-                    <div>
-                        <strong>City Center</strong>
-                        <p>Final Stop</p>
-                    </div>
-                </div>
+                <p>
+                    Students can track buses in real time, check routes and stop ETAs,
+                    receive geofence arrival alerts, and summon emergency help in seconds.
+                </p>
 
             </div>
 
 
-            <div class="route-bottom">
-                <span>🚌 Bus 01</span>
-                <span>⏱️ ~25 min</span>
+            <div class="about-cards">
+
+                <div class="about-card">
+                    <div>📍</div>
+                    <h3>Real-Time Tracking</h3>
+                    <p>Know where your bus is with live GPS telemetry.</p>
+                </div>
+
+                <div class="about-card">
+                    <div>🛡️</div>
+                    <h3>Safer Journeys</h3>
+                    <p>One-tap SOS and instant security escalation.</p>
+                </div>
+
+                <div class="about-card">
+                    <div>⚡</div>
+                    <h3>Smart System</h3>
+                    <p>IoT-ready GPS ingestion and route analytics.</p>
+                </div>
+
+                <div class="about-card">
+                    <div>📊</div>
+                    <h3>Admin Command</h3>
+                    <p>Full fleet, driver, student, and trip management.</p>
+                </div>
+
             </div>
 
         </div>
 
-
-        <!-- Route 02 -->
-        <div class="route-card">
-
-            <div class="route-top">
-                <div>
-                    <span class="route-number">ROUTE 02</span>
-                    <h3>LNCT Campus → Airport</h3>
-                </div>
-
-                <span class="route-status">● Active</span>
-            </div>
-
-
-            <div class="route-stops">
-
-                <div class="stop">
-                    <span class="stop-dot"></span>
-                    <div>
-                        <strong>LNCT Campus</strong>
-                        <p>Starting Point</p>
-                    </div>
-                </div>
-
-                <div class="stop-line"></div>
-
-                <div class="stop">
-                    <span class="stop-dot"></span>
-                    <div>
-                        <strong>Railway Station</strong>
-                        <p>Stop 02</p>
-                    </div>
-                </div>
-
-                <div class="stop-line"></div>
-
-                <div class="stop">
-                    <span class="stop-dot"></span>
-                    <div>
-                        <strong>Airport</strong>
-                        <p>Final Stop</p>
-                    </div>
-                </div>
-
-            </div>
-
-
-            <div class="route-bottom">
-                <span>🚌 Bus 02</span>
-                <span>⏱️ ~35 min</span>
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- ABOUT SECTION -->
-<section class="about-section" id="about">
-
-    <div class="about-content">
-
-        <div class="about-text">
-
-            <p class="small-heading">ABOUT TORA</p>
-
-            <h2>
-                Smarter Travel,
-                <span>Safer Journeys.</span>
-            </h2>
-
-            <p>
-                TORA is a smart college bus tracking system designed
-                to make daily transportation easier, safer and more
-                convenient for students.
-            </p>
-
-            <p>
-                Students can track buses, check routes, view estimated
-                arrival times and receive important updates about their
-                journey.
-            </p>
-
-        </div>
-
-
-        <div class="about-cards">
-
-            <div class="about-card">
-                <div>📍</div>
-                <h3>Real-Time Tracking</h3>
-                <p>Know where your bus is.</p>
-            </div>
-
-            <div class="about-card">
-                <div>🛡️</div>
-                <h3>Safer Journeys</h3>
-                <p>Stay informed during your trip.</p>
-            </div>
-
-            <div class="about-card">
-                <div>⚡</div>
-                <h3>Smart System</h3>
-                <p>Technology made simple.</p>
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
+    </section>
 
 
     <!-- Quick Information -->
@@ -384,7 +495,7 @@
             <h3>Live Tracking</h3>
 
             <p>
-                See your bus location on the map in real time.
+                See your bus location, speed, and live status (Active, Inactive, or Offline) on the map.
             </p>
 
         </div>
@@ -397,7 +508,7 @@
             <h3>Smart ETA</h3>
 
             <p>
-                Know approximately when your bus will arrive.
+                Know approximately when your bus will arrive based on live distance and speed.
             </p>
 
         </div>
@@ -410,68 +521,26 @@
             <h3>Geofencing</h3>
 
             <p>
-                Get notified when the bus reaches your stop.
+                Get notified automatically when the bus enters your designated stop's geofence.
             </p>
 
         </div>
 
     </section>
 
+    <footer class="tora-footer">
+        <p>🚌 <strong>TORA</strong> — Transit Operations & Route Analytics • Smart College Bus Tracking System</p>
+        <div>
+            <a href="#tracking">Live Map</a> •
+            <a href="#routes">Routes</a> •
+            <a href="admin.html">Admin Console</a>
+        </div>
+    </footer>
 
     <!-- Leaflet JavaScript -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-    <script>
-
-        const map = L.map('map').setView([23.2599, 77.4126], 13);
-
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(map);
-
-        L.marker([23.2599, 77.4126])
-            .addTo(map)
-            .bindPopup('🚌 Bus 01')
-            .openPopup();
-
-            function trackBus() {
-    map.setView([23.2599, 77.4126], 16);
-
-    alert("🚌 Bus 01 is currently at the Campus Gate!");
-}
-
-function openLogin() {
-    document.getElementById("loginModal").style.display = "flex";
-}
-
-function closeLogin() {
-    document.getElementById("loginModal").style.display = "none";
-}
-
-function loginUser() {
-    alert("🚌 Welcome to TORA!");
-}
-
-fetch("http://localhost:5000/api/buses")
-    .then(response => response.json())
-    .then(buses => {
-
-        console.log("🚌 TORA backend buses:", buses);
-console.log("🚌 Bus 01:", buses[0]);
-console.log("🚌 Bus 02:", buses[1]);
-
-        document.getElementById("busNumber").textContent = buses[0].busNumber;
-
-        document.getElementById("busRoute").textContent = buses[0].route + " Route";
-
-        document.getElementById("busStatus").textContent = "● " + buses[0].status;
-
-    })
-    .catch(error => {
-        console.error("❌ Backend connection error:", error);
-    });
-
-    </script>
+    <script src="js/api.js"></script>
+    <script src="js/student.js"></script>
 
 </body>
 

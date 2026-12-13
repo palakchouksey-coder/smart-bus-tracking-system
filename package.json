@@ -1,12 +1,19 @@
 {
   "name": "smart-bus-tracking-system",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "TORA — Transit Operations & Route Analytics (Smart College Bus Tracking and Management System)",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
-  "keywords": [],
+  "keywords": [
+    "TORA",
+    "smart-bus-tracking",
+    "leaflet",
+    "express",
+    "iot-gps"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",

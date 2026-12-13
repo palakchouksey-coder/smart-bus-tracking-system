@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TORA Admin | Operations & Route Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="toast-stack" id="adminToastStack"></div>
+
+    <!-- Admin Auth Gate -->
+    <div class="auth-gate" id="adminAuthGate">
+        <div class="auth-gate-card">
+            <div style="font-size:48px;">🚌</div>
+            <h2>TORA Admin Command</h2>
+            <p>Sign in with an Administrator account to manage fleet, drivers, routes, students, and analytics.</p>
+            <input type="text" id="adminLoginId" placeholder="Admin ID (ADMIN01)" onkeydown="if(event.key==='Enter') adminLoginSubmit()">
+            <input type="password" id="adminLoginPassword" placeholder="Password" onkeydown="if(event.key==='Enter') adminLoginSubmit()">
+            <div id="adminLoginError" style="color:#c82b47;font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+            <button class="primary-btn" style="width:100%;" onclick="adminLoginSubmit()">Sign In to Admin Console</button>
+            <div style="margin-top:14px;display:flex;justify-content:center;gap:10px;">
+                <button class="secondary-btn" onclick="fillAdminDemo()">Fill Demo Admin (ADMIN01)</button>
+                <a href="index.html" class="secondary-btn" style="text-decoration:none;">← Student View</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Shell -->
+    <div class="admin-shell" id="adminShell" style="display:none;">
+
+        <aside class="admin-sidebar">
+            <div>
+                <div class="admin-brand">
+                    <span style="font-size:28px;">🚌</span>
+                    <div>
+                        <span>TORA</span>
+                        <small>Operations Command</small>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <button class="nav-item active" data-tab="ops" onclick="switchAdminTab('ops')">
+                        <span>🗺️ Live Operations</span>
+                        <span class="nav-pill-count" id="navAlertCount" style="display:none;">0</span>
+                    </button>
+                    <button class="nav-item" data-tab="buses" onclick="switchAdminTab('buses')">
+                        <span>🚌 Fleet & Buses</span>
+                    </button>
+                    <button class="nav-item" data-tab="drivers" onclick="switchAdminTab('drivers')">
+                        <span>🧑‍✈️ Drivers</span>
+                    </button>
+                    <button class="nav-item" data-tab="routes" onclick="switchAdminTab('routes')">
+                        <span>🛣️ Routes & Stops</span>
+                    </button>
+                    <button class="nav-item" data-tab="students" onclick="switchAdminTab('students')">
+                        <span>🎓 Student Accounts</span>
+                    </button>
+                    <button class="nav-item" data-tab="analytics" onclick="switchAdminTab('analytics')">
+                        <span>📊 Analytics & IoT</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="index.html" class="sidebar-link">← Open Student Portal</a>
+                <button class="sidebar-logout" onclick="adminLogout()">Sign Out</button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <h1>Transit Operations & Route Analytics</h1>
+                    <p id="adminWelcomeName">Administrator Console</p>
+                </div>
+                <div class="topbar-controls">
+                    <button class="sim-toggle-btn running" id="simToggleBtn" onclick="toggleSimulation()">
+                        ⏸ Pause Live GPS Sim
+                    </button>
+                    <button class="primary-btn" onclick="openBusModal()">+ Add Bus</button>
+                </div>
+            </header>
+
+            <!-- KPI Strip -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <span>Active Fleet</span>
+                    <strong id="kpiActiveBuses">0 / 0</strong>
+                    <small id="kpiOfflineBuses">0 Inact • 0 Off</small>
+                </div>
+                <div class="kpi-card alert-kpi">
+                    <span>Active Alerts</span>
+                    <strong id="kpiAlerts">0</strong>
+                    <small id="kpiSosSub">0 Critical SOS</small>
+                </div>
+                <div class="kpi-card">
+                    <span>Registered Students</span>
+                    <strong id="kpiStudents">0</strong>
+                    <small>Active commuters</small>
+                </div>
+                <div class="kpi-card">
+                    <span>Trips Today</span>
+                    <strong id="kpiTrips">0</strong>
+                    <small>Monitored journeys</small>
+                </div>
+                <div class="kpi-card">
+                    <span>On-Time Rate</span>
+                    <strong id="kpiOnTime">100%</strong>
+                    <small>Within ≤ 2 min window</small>
+                </div>
+            </section>
+
+            <!-- TAB 1: LIVE OPERATIONS -->
+            <section class="view-section active" id="tab-ops">
+                <div class="ops-grid">
+                    <div class="panel-card">
+                        <div class="panel-head">
+                            <h2>🗺️ Live Fleet Map (All Buses, Routes & SOS)</h2>
+                        </div>
+                        <div id="adminMap"></div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-head">
+                            <h2>🚨 Alerts & SOS Queue</h2>
+                        </div>
+                        <div class="alert-list" id="opsAlertsList"></div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>📢 Broadcast Journey Update to Students</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Update Title</label>
+                            <input id="broadcastTitle" placeholder="e.g. Afternoon Shuttle Schedule Change">
+                        </div>
+                        <div class="field">
+                            <label>Target Route</label>
+                            <select id="broadcastRoute"></select>
+                        </div>
+                        <div class="field">
+                            <label>Severity</label>
+                            <select id="broadcastSeverity">
+                                <option value="info">Info</option>
+                                <option value="warning">Delay / Warning</option>
+                                <option value="critical">Urgent Advisory</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field" style="margin-bottom:12px;">
+                        <label>Message</label>
+                        <textarea id="broadcastMessage" rows="2" placeholder="Write message for students..."></textarea>
+                    </div>
+                    <button class="primary-btn" onclick="sendBroadcastAlert()">Send Broadcast</button>
+                </div>
+            </section>
+
+            <!-- TAB 2: FLEET & BUSES -->
+            <section class="view-section" id="tab-buses">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>🚌 Bus Fleet & Live Status Controls</h2>
+                        <button class="primary-btn" onclick="openBusModal()">+ Add Bus</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bus</th>
+                                    <th>Route</th>
+                                    <th>Driver</th>
+                                    <th>Status</th>
+                                    <th>Live Telemetry</th>
+                                    <th>Load</th>
+                                    <th>IoT Device</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="busesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: DRIVERS -->
+            <section class="view-section" id="tab-drivers">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>🧑‍✈️ Driver Roster Management</h2>
+                        <button class="primary-btn" onclick="openDriverModal()">+ Add Driver</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>License Number</th>
+                                    <th>Experience</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="driversTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ROUTES & STOPS -->
+            <section class="view-section" id="tab-routes">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>🛣️ Routes & Geofenced Stops</h2>
+                        <button class="primary-btn" onclick="openRouteModal()">+ Add Route</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Route Name</th>
+                                    <th>Stops Sequence</th>
+                                    <th>Distance / Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="routesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: STUDENTS -->
+            <section class="view-section" id="tab-students">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>🎓 Student Accounts</h2>
+                        <button class="primary-btn" onclick="openStudentModal()">+ Add Student</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Name & Email</th>
+                                    <th>Department</th>
+                                    <th>Route & Boarding Stop</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: ANALYTICS, TRIP HISTORY & IOT TESTER -->
+            <section class="view-section" id="tab-analytics">
+                <div class="analytics-grid">
+                    <div class="panel-card">
+                        <div class="panel-head">
+                            <h2>📊 Route Performance Analytics</h2>
+                        </div>
+                        <p id="analyticsSummaryText" style="font-size:13px;color:#7c708a;margin-bottom:16px;"></p>
+                        <div id="routeAnalyticsBars"></div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-head">
+                            <h2>📡 IoT GPS Hardware Simulator</h2>
+                        </div>
+                        <p style="font-size:12.5px;color:#7c708a;margin-bottom:12px;">
+                            Test live hardware GPS ingestion via <code>POST /api/iot/gps</code> (e.g., ESP32 + NEO-6M GPS module).
+                        </p>
+                        <div class="form-grid">
+                            <div class="field"><label>Target Bus</label><select id="iotTestBus"></select></div>
+                            <div class="field"><label>Speed (km/h)</label><input id="iotTestSpeed" type="number" value="36"></div>
+                            <div class="field"><label>Latitude</label><input id="iotTestLat" type="number" step="0.0001" value="23.2468"></div>
+                            <div class="field"><label>Longitude</label><input id="iotTestLng" type="number" step="0.0001" value="77.4485"></div>
+                        </div>
+                        <button class="primary-btn" style="width:100%;margin-bottom:12px;" onclick="sendTestIoTPing()">
+                            📡 Send Live IoT GPS Ping
+                        </button>
+                        <div class="code-snippet">POST /api/iot/gps
+{ "deviceId": "TORA-ESP32-01",
+  "apiKey": "tora-dev-key-01",
+  "lat": 23.2468, "lng": 77.4485,
+  "speedKmh": 36 }</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>📜 Trip History Log</h2>
+                        <button class="secondary-btn" onclick="exportTripsCsv()">⬇ Export CSV</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bus</th>
+                                    <th>Route</th>
+                                    <th>Driver</th>
+                                    <th>Start Time</th>
+                                    <th>Duration / Dist</th>
+                                    <th>Passengers</th>
+                                    <th>Delay</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tripsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <!-- Reusable Form Modal -->
+    <div class="modal-backdrop" id="formModalBackdrop">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="formModalTitle">Edit</h3>
+                <button class="close-btn" onclick="closeFormModal()">×</button>
+            </div>
+            <div id="formModalBody"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
